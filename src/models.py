@@ -15,6 +15,7 @@ class User(db.Model):
     email: Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
 
     posts: Mapped[List["Post"]] = relationship(back_populates="user")
+
     comments: Mapped[List["Comment"]] = relationship(back_populates="user")
     followers: Mapped[List["Follower"]] = relationship(back_populates="user")
     likes: Mapped[List["Like"]] = relationship(back_populates="user")
@@ -38,7 +39,7 @@ class Post(db.Model):
     user: Mapped["User"] = relationship(back_populates="posts")
 
     comments: Mapped[List["Comment"]] = relationship(back_populates="post")
-    likes: Mapped[List["Like"]] = relationship(back_populates="post")
+    likes: Mapped[List["Like"]] = relationship(back_populates="posts")
 
     def serialize(self):
         return {
@@ -75,7 +76,7 @@ class Follower(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-    user: Mapped["User"] = relationship(back_populates="Follower")
+    user: Mapped["User"] = relationship(back_populates="followers")
 
     def serialize(self):
         return {
@@ -88,10 +89,10 @@ class Like(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-    user: Mapped["User"] = relationship(back_populates="Like")
+    user: Mapped["User"] = relationship(back_populates="likes")
 
     post_id: Mapped[int] = mapped_column(ForeignKey("post.id"))
-    post: Mapped["User"] = relationship(back_populates="Like")
+    posts: Mapped["User"] = relationship(back_populates="likes")
 
     def serialize(self):
         return {
